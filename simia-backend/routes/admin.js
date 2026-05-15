@@ -63,4 +63,25 @@ router.put('/solicitudes/:id', auth, (req, res) => {
   });
 });
 
+// GET /api/admin/modulos — obtener estado de todos los módulos
+router.get('/modulos', auth, (req, res) => {
+  db.query('SELECT * FROM modulos_estado', (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(results);
+  });
+});
+
+// PUT /api/admin/modulos/:key — bloquear/desbloquear módulo
+router.put('/modulos/:key', auth, (req, res) => {
+  const { activo } = req.body;
+  db.query(
+    'UPDATE modulos_estado SET activo = ? WHERE key_modulo = ?',
+    [activo, req.params.key],
+    (err) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ mensaje: 'Módulo actualizado correctamente' });
+    }
+  );
+});
+
 module.exports = router;

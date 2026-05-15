@@ -2,9 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useState } from 'react';
 
 type RolUsuario =
-  | 'admin'
+  | 'administrador'
   | 'facilitador'
-  | 'clinico'
   | 'ingenieria'
   | 'estudiante'
   | 'externo';
@@ -12,16 +11,19 @@ type RolUsuario =
 type Usuario = {
   id: number;
   nombre?: string;
+  apellidos?: string;
   email: string;
   rol: RolUsuario;
 };
 
+// Estados principales
 type AuthContextType = {
   usuario: Usuario | null;
   token: string | null;
   cargando: boolean;
   login: (token: string, usuario: Usuario) => Promise<void>;
   logout: () => Promise<void>;
+  actualizarUsuario: (usuario: Usuario) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -31,11 +33,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
 
+  // Cargar la sesión al abrir la app
   useEffect(() => {
     const cargarSesion = async () => {
       try {
+        // Se busca si había sesión guardada
         const tokenGuardado = await AsyncStorage.getItem('token');
         const usuarioGuardado = await AsyncStorage.getItem('usuario');
+
+        console.log("USUARIO GUARDADO: ", usuarioGuardado);
+        console.log("TOKEN GUARDADO: ", tokenGuardado);
 
         if (tokenGuardado && usuarioGuardado) {
           setToken(tokenGuardado);
@@ -59,6 +66,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUsuario(nuevoUsuario);
   };
 
+  const actualizarUsuario = async (nuevoUsuario: Usuario) => {
+    await AsyncStorage.setItem('usuario', JSON.stringify(nuevoUsuario));
+    setUsuario(nuevoUsuario);
+  };
+
   const logout = async () => {
     await AsyncStorage.removeItem('token');
     await AsyncStorage.removeItem('usuario');
@@ -68,12 +80,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ usuario, token, cargando, login, logout }}>
+    // Hace que todo esté disponible en toda la app
+    // Cargando sirve para evitar que la app renderice antes de saber si hay sesión
+    <AuthContext.Provider value={{ usuario, token, cargando, login, logout, actualizarUsuario }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
+// HOOK para gestionar estados
 export function useAuth() {
   const contexto = useContext(AuthContext);
 

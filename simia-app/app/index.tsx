@@ -1,27 +1,10 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Redirect } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Index() {
-  const [cargando, setCargando] = useState(true);
-  const [tieneToken, setTieneToken] = useState(false);
+  const { usuario, token, cargando } = useAuth();
 
-  useEffect(() => {
-    const comprobarToken = async () => {
-      try {
-        const token = await AsyncStorage.getItem('token');
-        setTieneToken(!!token); // true si hay token, false si no
-      } catch {
-        setTieneToken(false);
-      } finally {
-        setCargando(false);
-      }
-    };
-    comprobarToken();
-  }, []);
-
-  // Mientras comprueba el token muestra un spinner
   if (cargando) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -30,8 +13,14 @@ export default function Index() {
     );
   }
 
-  // Si tiene token va a la pantalla principal, si no al login
-  return tieneToken
-    ? <Redirect href="/(tabs)" />
-    : <Redirect href="/login" />;
+  if (!token || !usuario) {
+    return <Redirect href="/login" />;
+  }
+
+  // Redirigir según el rol
+  if (usuario.rol === 'externo') {
+    return <Redirect href="/externo" />;
+  }
+
+  return <Redirect href="/(tabs)/dashboard" />;
 }

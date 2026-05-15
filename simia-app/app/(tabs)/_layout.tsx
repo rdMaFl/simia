@@ -1,18 +1,15 @@
-// NAVEGACIÓN POR PESTAÑAS
-import { Tabs } from 'expo-router';
-import React from 'react';
+// Toda la app tiene acceso a useAuth()
+import { Stack } from 'expo-router';
+import { AuthProvider } from '../../context/AuthContext';
 
-export default function TabLayout() {
+export default function RootLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: { display: 'none' },
-      }}>
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="admin" />
-      <Tabs.Screen name="explore" />
-      <Tabs.Screen name="formaciones" />
-    </Tabs>
+    <AuthProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="verificarCodigo" options={{ headerShown: false }} />
+        <Stack.Screen name="recuperarPassword" options={{ headerShown: false }} />
+      </Stack>
+    </AuthProvider>
   );
 }
+

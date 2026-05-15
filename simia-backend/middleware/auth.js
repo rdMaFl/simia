@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { router } = require('websocket');
 
 module.exports = (req, res, next) => {
   // 1. Coger el token de la cabecera
